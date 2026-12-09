@@ -1,0 +1,539 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>IntelliBot - AI Assistant</title>
+
+    <link rel="stylesheet" href="/static/style.css?v=10">
+</head>
+
+<body>
+
+    <div id="toastStack" class="toast-stack"></div>
+
+    <main id="loginScreen" class="login-screen">
+
+        <form id="loginForm" class="login-card">
+
+            <h1>🤖 IntelliBot</h1>
+
+            <p id="loginIntro">
+                Sign in as a student.
+            </p>
+
+            <div
+                class="role-switch"
+                role="group"
+                aria-label="Account type"
+            >
+                <button
+                    id="roleStudent"
+                    class="role-option active"
+                    type="button"
+                >
+                    Student
+                </button>
+
+                <button
+                    id="roleAdmin"
+                    class="role-option"
+                    type="button"
+                >
+                    Admin
+                </button>
+            </div>
+
+            <label for="loginUsername">
+                Email
+            </label>
+
+            <input
+                id="loginUsername"
+                name="username"
+                type="email"
+                autocomplete="email"
+                placeholder="you@email.com"
+                required
+            >
+
+            <label for="loginPassword">
+                Password
+            </label>
+
+            <input
+                id="loginPassword"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+            >
+
+            <p
+                id="loginError"
+                class="login-error"
+                role="alert"
+            ></p>
+
+            <button id="loginSubmit" type="submit">
+                Sign in as student
+            </button>
+
+            <button
+                id="loginSwitch"
+                class="login-switch"
+                type="button"
+            >
+                Create an account
+            </button>
+
+        </form>
+
+    </main>
+
+    <div class="app-container" hidden>
+
+        <!-- ===================================== -->
+        <!-- SIDEBAR -->
+        <!-- ===================================== -->
+
+        <aside class="sidebar">
+
+            <h2>🤖 IntelliBot</h2>
+
+            <div class="account-bar">
+
+                <span id="accountName"></span>
+
+                <button
+                    id="logoutBtn"
+                    type="button"
+                >
+                    Log out
+                </button>
+
+            </div>
+
+            <!-- New Chat Button -->
+            <button
+                id="newChatBtn"
+                class="new-chat"
+                type="button"
+            >
+                + New Chat
+            </button>
+
+            <!-- Workspace Navigation -->
+            <div class="sidebar-section">
+
+                <p>WORKSPACE</p>
+
+                <button
+                    id="generalModeBtn"
+                    class="sidebar-link active"
+                    type="button"
+                >
+                    💬 General Chat
+                </button>
+
+                <button
+                    id="documentModeBtn"
+                    class="sidebar-link"
+                    type="button"
+                >
+                    📄 Document Chat
+                </button>
+
+                <button
+                    id="notesModeBtn"
+                    class="sidebar-link"
+                    type="button"
+                >
+                    📝 Notes
+                </button>
+
+            </div>
+
+            <!-- ================================= -->
+            <!-- SAVED PDF DOCUMENTS -->
+            <!-- ================================= -->
+
+            <div class="sidebar-section document-library">
+
+                <p>YOUR DOCUMENTS</p>
+
+                <label for="savedDocumentsSelect">
+                    Saved PDFs
+                </label>
+
+                <select id="savedDocumentsSelect">
+                    <option value="">
+                        Loading documents...
+                    </option>
+                </select>
+
+                <button
+                    id="refreshDocumentsBtn"
+                    class="refresh-documents"
+                    type="button"
+                >
+                    ↻ Refresh Documents
+                </button>
+
+                <div
+                    id="documentCount"
+                    class="document-count"
+                    aria-live="polite"
+                >
+                    Loading saved PDFs...
+                </div>
+
+            </div>
+
+            <!-- ================================= -->
+            <!-- STEP 19.6: RECENT CHATS -->
+            <!-- ================================= -->
+
+            <div class="sidebar-section chat-history-section">
+
+                <div class="history-heading">
+
+                    <p>RECENT CHATS</p>
+
+                    <button
+                        id="refreshChatsBtn"
+                        class="history-refresh"
+                        type="button"
+                        title="Refresh saved chats"
+                        aria-label="Refresh saved chats"
+                    >
+                        ↻
+                    </button>
+
+                </div>
+
+                <!-- Chat History Loading Status -->
+                <div
+                    id="chatHistoryStatus"
+                    class="chat-history-status"
+                    aria-live="polite"
+                >
+                    Loading conversations...
+                </div>
+
+                <!-- Saved Conversations -->
+                <div
+                    id="chatHistoryList"
+                    class="chat-history-list"
+                    aria-label="Saved conversations"
+                ></div>
+
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                AI-Powered Knowledge Assistant
+            </div>
+
+        </aside>
+
+        <!-- ===================================== -->
+        <!-- MAIN CHAT AREA -->
+        <!-- ===================================== -->
+
+        <main class="chat-area">
+
+            <!-- Chat Header -->
+            <header class="chat-header">
+
+                <h3>IntelliBot AI</h3>
+
+                <div class="header-tools">
+
+                    <button
+                        id="audioToggle"
+                        class="audio-toggle"
+                        type="button"
+                        aria-pressed="false"
+                    >
+                        Audio off
+                    </button>
+
+                    <span id="modeLabel">
+                        General Chat
+                    </span>
+
+                </div>
+
+            </header>
+
+            <!-- ================================= -->
+            <!-- CHAT MESSAGES -->
+            <!-- ================================= -->
+
+            <section
+                id="chatMessages"
+                class="chat-messages"
+                aria-live="polite"
+            >
+
+                <div class="welcome-screen">
+
+                    <div class="welcome-icon">
+                        🤖
+                    </div>
+
+                    <h1>
+                        How can I help you today?
+                    </h1>
+
+                    <p>
+                        Ask anything, including the date,
+                        time, weather, or career advice.
+                        Upload a PDF to hear an explanation
+                        and save study notes.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <section
+                id="notesPanel"
+                class="notes-panel"
+                hidden
+            >
+
+                <div class="notes-list" id="notesList"></div>
+
+                <div class="notes-editor">
+
+                    <input
+                        id="noteTitle"
+                        type="text"
+                        maxlength="120"
+                        placeholder="Note title"
+                    >
+
+                    <textarea
+                        id="noteContent"
+                        placeholder="Write a note, or make study notes from a PDF..."
+                    ></textarea>
+
+                    <div class="notes-actions">
+
+                        <button id="saveNoteBtn" type="button">
+                            Save note
+                        </button>
+
+                        <button id="speakNoteBtn" type="button">
+                            Listen
+                        </button>
+
+                        <button id="deleteNoteBtn" type="button">
+                            Delete
+                        </button>
+
+                    </div>
+
+                    <p id="notesStatus" class="notes-status"></p>
+
+                </div>
+
+            </section>
+
+            <!-- ================================= -->
+            <!-- MESSAGE COMPOSER -->
+            <!-- ================================= -->
+
+            <div class="composer-area">
+
+                <div
+                    id="documentStatus"
+                    class="document-status"
+                    hidden
+                ></div>
+
+                <div
+                    id="documentActions"
+                    class="document-actions"
+                    hidden
+                >
+
+                    <button id="explainPdfBtn" type="button">
+                        Explain aloud
+                    </button>
+
+                    <button id="pdfNotesBtn" type="button">
+                        Make study notes
+                    </button>
+
+                </div>
+
+                <div class="input-container">
+
+                    <label
+                        for="pdfInput"
+                        class="upload-button"
+                        title="Upload PDF"
+                    >
+                        📎
+                    </label>
+
+                    <input
+                        type="file"
+                        id="pdfInput"
+                        accept=".pdf,application/pdf"
+                        hidden
+                    >
+
+                    <button
+                        id="micBtn"
+                        class="mic-button"
+                        type="button"
+                        title="Speak your question"
+                    >
+                        🎤
+                    </button>
+
+                    <textarea
+                        id="messageInput"
+                        placeholder="Message IntelliBot..."
+                        rows="1"
+                    ></textarea>
+
+                    <button
+                        id="sendBtn"
+                        class="send-button"
+                        type="button"
+                        title="Send message"
+                    >
+                        ➤
+                    </button>
+
+                </div>
+
+                <p class="input-hint">
+                    IntelliBot can make mistakes.
+                    Verify important information.
+                </p>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ======================================= -->
+    <!-- STEP 19.6: RENAME CHAT DIALOG -->
+    <!-- ======================================= -->
+
+    <dialog
+        id="renameChatDialog"
+        class="chat-dialog"
+        aria-labelledby="renameDialogTitle"
+    >
+
+        <form id="renameChatForm">
+
+            <h3 id="renameDialogTitle">
+                Rename Conversation
+            </h3>
+
+            <label for="renameChatInput">
+                Conversation name
+            </label>
+
+            <input
+                id="renameChatInput"
+                type="text"
+                maxlength="100"
+                required
+                placeholder="Enter a conversation title"
+            >
+
+            <div class="dialog-actions">
+
+                <button
+                    id="cancelRenameBtn"
+                    type="button"
+                    class="dialog-cancel"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="dialog-confirm"
+                >
+                    Save
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- ======================================= -->
+    <!-- STEP 19.6: DELETE CHAT DIALOG -->
+    <!-- ======================================= -->
+
+    <dialog
+        id="deleteChatDialog"
+        class="chat-dialog"
+        aria-labelledby="deleteDialogTitle"
+    >
+
+        <div>
+
+            <h3 id="deleteDialogTitle">
+                Delete Conversation?
+            </h3>
+
+            <p>
+                This will permanently delete the
+                conversation and its messages.
+                This action cannot be undone.
+            </p>
+
+            <div class="dialog-actions">
+
+                <button
+                    id="cancelDeleteBtn"
+                    type="button"
+                    class="dialog-cancel"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    id="confirmDeleteBtn"
+                    type="button"
+                    class="dialog-delete"
+                >
+                    Delete
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+    <!-- ======================================= -->
+    <!-- FRONTEND JAVASCRIPT -->
+    <!-- ======================================= -->
+
+    <script src="/static/script.js?v=12"></script>
+
+</body>
+
+</html>
